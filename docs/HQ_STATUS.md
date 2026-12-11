@@ -3,7 +3,7 @@
 Σύντομη κατάσταση για το Claude Project «Gemi Leads | HQ». Η λεπτομερής τεχνική μνήμη είναι το
 [`AGENTS.md`](../AGENTS.md)· αυτό το αρχείο δεν το αντικαθιστά, μόνο το συνοψίζει.
 
-**Τελευταία επαλήθευση:** 2026-11-07 · `main` = `0d3d510` · production: δημόσιο HTTP μετά το deploy του lifecycle PR 3 (`/reminders/keep/` απαντά)
+**Τελευταία επαλήθευση:** 2026-11-07 · `main` = `0d3d510` · production: δημόσιο HTTP μετά το deploy του lifecycle PR 3 (`/reminders/keep/` απαντά) · SSL/TLS όλων των hosts: 2026-12-11
 
 Ετικέτες πηγής — κάθε γραμμή δηλώνει από πού προέρχεται:
 
@@ -28,6 +28,8 @@
 | `gemileads.gr/login/` | HTTP 200, assets `v=20261104-support` (= release `9b5dcc4`) | [ΕΠΑΛΗΘ.] |
 | In-app Support | `/support/`, `/superadmin/support/` → login redirect [ΕΠΑΛΗΘ.]· πραγματικό μήνυμα προς info@ OK | [ΑΝΑΦΟΡΑ] Founder 2026-11-04 |
 | Sitemap | `<loc>` σε `https://gemileads.gr/` (όχι `example.com`) | [ΕΠΑΛΗΘ.] |
+| SSL `gemileads.gr`, `www` | Render (Google Trust Services), λήξη 2027-01-26, αυτόματη ανανέωση από το Render | [ΕΠΑΛΗΘ.] 2026-12-11 |
+| SSL `webmail.` / `mail.gemileads.gr` | Plesk (185.25.23.200), Let's Encrypt με SAN `webmail` + `mail`, λήξη 2027-03-11· ίδιο πιστοποιητικό σε IMAP 993 / SMTP 465 | [ΕΠΑΛΗΘ.] 2026-12-11 |
 | Billing — configuration | `LEGAL_BILLING_ACTIVE=1`, `BETA_MODE=0` στο `render.yaml` (όχι ανάγνωση του Render env) | [ΕΠΑΛΗΘ.] (repo) |
 | Billing — δημόσια σελίδα | η `/pricing/` αποδίδει φόρμα checkout | [ΕΠΑΛΗΘ.] (HTTP) |
 | Billing — πραγματική λειτουργία | επιτυχής πληρωμή, webhook και ενεργοποίηση συνδρομής **δεν** επαληθεύτηκαν | [ΑΓΝΩΣΤΟ] |
@@ -107,6 +109,10 @@
 - **LIVE cutover:** αν ενεργοποιηθεί πριν βγει `READY` από το `report_live_cutover_readiness`,
   εμφανίζονται στους πελάτες μη πιστοποιημένες ευκαιρίες.
 - **Paid campaigns χωρίς consent mode και attribution εσόδων:** σπατάλη budget χωρίς δυνατότητα μέτρησης.
+- **SSL webmail στο Plesk:** το Let's Encrypt του Plesk κάλυπτε και τα `gemileads.gr`/`www`, που δείχνουν στο Render.
+  Η ανανέωση http-01 αποτύγχανε και το πιστοποιητικό έληξε 2026-11-13 (`NET::ERR_CERT_DATE_INVALID` στο webmail).
+  Επανεκδόθηκε 2026-12-11 μόνο για `webmail` + `mail` (+ IMAP/POP/SMTP). **Μην ξαναπροστεθούν** τα `gemileads.gr`/`www`
+  στο πιστοποιητικό του Plesk· εκεί εμφανίζονται «Μη ασφαλισμένο», και αυτό είναι αναμενόμενο. Επόμενη αυτόματη ανανέωση ~2027-02-09.
 - **Ιστορικό django-q** (`save_limit: 50`): οι συχνοί κύκλοι ingestion σπρώχνουν έξω το ιστορικό άλλων tasks.
 
 ## 8. Αποφάσεις που χρειάζονται την έγκρισή σου
